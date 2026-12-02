@@ -7,76 +7,85 @@ Il programma del festival è descritto da due entità distinte:
 - **Evento** — un singolo appuntamento del festival (incontro, laboratorio o mostra).
 - **Sede** — un luogo in cui si svolgono uno o più eventi.
 
-## 2. Campi, tipi ed esempi
+## 2. Dove vivono i dati
 
-I dati vivono in un foglio Google pubblicato sul web come tre elenchi CSV: `eventi`, `sedi` e `notizie`. I due file JSON in questa cartella restano solo come copia di riferimento; la pagina non li legge più. Ogni valore letto dal CSV è testo, quindi `id` e `sede_id` vengono confrontati dopo aver tolto spazi come stringhe.
+I dati ora stanno in un **database Supabase**, in due tabelle collegate `sedi` ed `eventi`, leggibili dal sito tramite la libreria `supabase-js`. I CSV in questa cartella sono serviti per creare e importare le tabelle; i JSON restano solo come copia di riferimento. A differenza del foglio CSV, dal database `id` e `sede_id` arrivano come **numeri**.
 
-### Evento (scheda `eventi` → CSV)
-
-| Campo | Tipo | Esempio | Descrizione |
-| --- | --- | --- | --- |
-| `id` | testo (numero come stringa) | `"1"` | Identificativo univoco dell'evento nell'entità Evento. |
-| `titolo` | testo | `"Lettere in movimento"` | Nome dell'appuntamento. |
-| `data` | testo (data ISO `AAAA-MM-GG`) | `"2026-06-12"` | Giorno dell'evento. |
-| `orario` | testo (`HH:MM`) | `"10:00"` | Orario di inizio. |
-| `categoria` | testo | `"Incontro"` | Tipo di appuntamento: Incontro, Laboratorio o Mostra. |
-| `descrizione` | testo | `"Come cambia un messaggio quando cambiano le lettere? ..."` | Breve presentazione dell'evento. |
-| `immagine` | testo (percorso) | `"assets/lettere-in-movimento.svg"` | Percorso dell'immagine della scheda. |
-| `immagine_alt` | testo | `"Lettere geometriche disposte su una griglia"` | Testo alternativo dell'immagine. |
-| `sede_id` | testo (numero come stringa) | `"1"` | Riferimento alla sede che ospita l'evento. |
-
-### Sede (scheda `sedi` → CSV)
+### Sede (tabella `sedi`)
 
 | Campo | Tipo | Esempio | Descrizione |
 | --- | --- | --- | --- |
-| `id` | testo (numero come stringa) | `"1"` | Identificativo univoco della sede nell'entità Sede. |
-| `nome` | testo | `"Officina Nord"` | Nome del luogo. |
-| `indirizzo` | testo | `"Via delle Officine 12, Torino"` | Indirizzo della sede. |
+| `id` | `bigint` (chiave primaria) | `1` | Identificativo univoco della sede. |
+| `nome` | `text` | `"Officina Nord — Sede centrale"` | Nome della sede nel festival. |
+| `indirizzo` | `text` | `"Corso Duca degli Abruzzi 24, Torino"` | Indirizzo della sede. |
+| `luogo` | `text` | `"Politecnico, sede centrale"` | Luogo reale di riferimento. |
+| `immagine` | `text` (percorso) | `"assets/luoghi/sede-centrale.jpg"` | Fotografia della sede per la galleria. |
+| `immagine_alt` | `text` | `"Facciata della sede centrale…"` | Testo alternativo della fotografia. |
+| `latitudine` | `double precision` | `45.0619` | Latitudine per la mappa facoltativa. |
+| `longitudine` | `double precision` | `7.6607` | Longitudine per la mappa facoltativa. |
 
-### Notizia (scheda `notizie` → CSV, facoltativa nella Home)
+### Evento (tabella `eventi`)
 
 | Campo | Tipo | Esempio | Descrizione |
 | --- | --- | --- | --- |
-| `titolo` | testo | `"..."` | Titolo dell'articolo letto dal feed ANSA Piemonte. |
-| `link` | testo (URL) | `"https://..."` | Collegamento alla notizia originale. |
-| `data` | testo (data RSS RFC 2822) | `"Sun, 22 Nov 2026 22:30:28 +0100"` | Data di pubblicazione dal feed RSS; la pagina la formatta in italiano. |
+| `id` | `bigint` (chiave primaria) | `1` | Identificativo univoco dell'evento. |
+| `titolo` | `text` | `"Lettere in movimento"` | Nome dell'appuntamento. |
+| `data` | `text` (data ISO `AAAA-MM-GG`) | `"2026-06-12"` | Giorno dell'evento. |
+| `orario` | `text` (`HH:MM`) | `"10:00"` | Orario di inizio. |
+| `categoria` | `text` | `"Incontro"` | Tipo di appuntamento: Incontro, Laboratorio o Mostra. |
+| `descrizione` | `text` | `"Come cambia un messaggio…"` | Breve presentazione dell'evento. |
+| `immagine` | `text` (percorso) | `"assets/lettere-in-movimento.svg"` | Immagine della scheda. |
+| `immagine_alt` | `text` | `"Lettere geometriche…"` | Testo alternativo dell'immagine. |
+| `sede_id` | `bigint` (chiave esterna) | `1` | Riferimento alla sede che ospita l'evento. |
 
 ## 3. Chiavi
 
-- **Chiave primaria di Evento:** `id`, univoco all'interno dell'entità Evento e stabile nel tempo. Nel CSV è testo, ma identifica lo stesso evento del numero corrispondente.
-- **Chiave primaria di Sede:** `id`, univoco all'interno dell'entità Sede e stabile nel tempo. Nel CSV è testo, ma identifica la stessa sede del numero corrispondente.
-- **Chiave esterna:** `Evento.sede_id` fa riferimento a `Sede.id`.
+- **Chiave primaria di Sede:** `id`, univoco e stabile.
+- **Chiave primaria di Evento:** `id`, univoco e stabile.
+- **Chiave esterna:** `Evento.sede_id` fa riferimento a `Sede.id` (vincolo `eventi_sede_id_fkey`). Il database rifiuta un `sede_id` che non corrisponde a nessuna sede.
 
 ## 4. Relazione
 
-Una sede può ospitare zero o più eventi; ogni evento si svolge in una sola sede. Il legame è dato da `Evento.sede_id`, che punta all'`id` della sede corrispondente. Se un `sede_id` non trova una sede corrispondente, l'evento compare comunque con la sede «da definire».
+Una sede può ospitare zero o più eventi; ogni evento si svolge in una sola sede. Il legame è dato da `Evento.sede_id`, che punta a `Sede.id`.
 
-## 5. Quantità
+## 5. Regole di accesso
 
-- 6 eventi.
+Row Level Security è attiva su entrambe le tabelle.
+
+- **Regola:** una policy `for select using (true)` permette a chiunque soltanto di leggere; nessuna regola per inserire, modificare o cancellare.
+- **Permesso:** `grant select on sedi/eventi to anon` apre la tabella alla lettura per chi visita il sito senza accedere.
+- La **publishable key** può stare nel codice; la **secret key** non è mai nel sito né nella repository.
+
+## 6. Quantità
+
 - 3 sedi.
-- Fino a 5 notizie ANSA Piemonte nell'Home (aggiornate dal feed nel foglio).
+- 6 eventi (due per ciascuna sede).
 
-## 6. Chi aggiorna i dati e come
+## 7. Chi aggiorna i dati e come
 
-I dati sono memorizzati in un foglio Google, che viene pubblicato sul web in formato CSV (File > Condividi > Pubblica sul web). Chi aggiorna il programma modifica direttamente le celle del foglio: dopo la modifica la pagina legge il CSV aggiornato alla prossima apertura, senza dover committare o ripubblicare il sito. I link CSV sono scritti nei file `programma.js` e `notizie.js` della repository. I JSON restano in `dati/` solo come copia di riferimento e non sono letti dalle pagine.
+I dati si modificano direttamente nel pannello di Supabase (Table Editor): dopo la modifica il sito legge i dati aggiornati alla prossima apertura, senza commit e senza ripubblicare. Un progetto sul piano gratuito può andare in pausa dopo una settimana di inattività e va riattivato dal pannello.
 
-## 7. Che cosa mostra la pagina
+## 8. Che cosa mostra la pagina
 
-La pagina **Programma** legge i due CSV pubblicati con Papa Parse, costruisce una scheda per ogni evento e collega ciascun evento alla sua sede tramite `sede_id`. Ogni scheda mostra immagine, titolo, data, orario, categoria, descrizione e nome della sede. La Home aggiunge un riquadro con le prime cinque notizie ANSA Piemonte lette da un terzo CSV. Le pagine gestiscono lo stato di caricamento, l'elenco vuoto e l'errore di lettura; un errore del riquadro notizie non blocca il resto della Home.
+Il **Programma** legge le due tabelle con `supabase-js`, costruisce una scheda per ogni evento e ne collega la sede. **Info e luoghi** genera dalla tabella `sedi` la galleria fotografica (Swiper avviato dopo l'arrivo dei dati) e le schede con gli eventi di ciascuna sede. Le pagine gestiscono caricamento, elenco vuoto ed errore; un errore delle sedi non blocca il resto della pagina.
 
-## Schema Evento–Sede (Mermaid)
+## Schema Sede–Evento (Mermaid)
 
 ```mermaid
 erDiagram
     SEDE ||--o{ EVENTO : ospita
     SEDE {
-        text id PK
+        bigint id PK
         text nome
         text indirizzo
+        text luogo
+        text immagine
+        text immagine_alt
+        double_precision latitudine
+        double_precision longitudine
     }
     EVENTO {
-        text id PK
+        bigint id PK
         text titolo
         text data
         text orario
@@ -84,6 +93,6 @@ erDiagram
         text descrizione
         text immagine
         text immagine_alt
-        text sede_id FK
+        bigint sede_id FK
     }
 ```

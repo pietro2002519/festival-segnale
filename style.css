@@ -356,3 +356,112 @@ h3 {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* Galleria fotografica delle sedi (Swiper) nella pagina Info e luoghi. */
+.venue-gallery {
+  margin-top: 1.5rem;
+}
+
+.venue-swiper {
+  overflow: hidden;
+  border: 1px solid #b7c0b7;
+  border-radius: var(--raggio-scheda);
+  background: #ffffff;
+}
+
+.venue-slide {
+  margin: 0;
+}
+
+.venue-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.venue-slide figcaption {
+  padding: 1.25rem;
+}
+
+.venue-slide figcaption h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.25rem;
+}
+
+.venue-slide figcaption p {
+  margin: 0;
+  color: #46564b;
+  font-size: 0.9rem;
+}
+
+/* Pulsanti e contatore della galleria. */
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.gallery-prev,
+.gallery-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--colore-primario);
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: var(--colore-primario);
+  font-family: var(--font-testo);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gallery-prev:hover,
+.gallery-next:hover {
+  background: var(--colore-primario);
+  color: #ffffff;
+}
+
+.gallery-prev:disabled,
+.gallery-next:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.gallery-count {
+  margin: 0;
+  color: #46564b;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Elenco degli eventi dentro ogni scheda sede. */
+.venue-eventi-titolo {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #46564b;
+}
+
+.venue-eventi {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.venue-eventi li {
+  margin-bottom: 0.4rem;
+}
+
+/* Su schermi stretti i pulsanti della galleria restano su una riga. */
+@media (max-width: 480px) {
+  .gallery-label {
+    display: none;
+  }
+
+  .gallery-prev,
+  .gallery-next {
+    padding: 0.55rem 0.85rem;
+  }
+}

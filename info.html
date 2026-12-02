@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://miaoda.feishu.cn">
   <link rel="preconnect" href="https://sf3-scmcdn-cn.feishucdn.com" crossorigin>
   <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,30 +29,29 @@
       <p class="eyebrow">12–13 giugno · Torino · Festival immaginario</p>
       <h1 id="titolo-info">Info e luoghi</h1>
       <p class="lead">Dove si svolgono incontri, laboratori e mostre del festival.</p>
-      <p class="reading-text">Le tre sedi sono raggiungibili a piedi una dall'altra nel centro della città. Orari, indirizzi e indicazioni di seguito sono inventati per questa esercitazione: non rappresentano luoghi reali.</p>
+      <p class="reading-text">Gli spazi immaginari di Segnale sono associati a tre sedi reali del Politecnico di Torino: fotografie, indirizzi ed eventi di seguito aiutano a riconoscerle.</p>
+    </section>
+
+    <section class="content-section" aria-labelledby="titolo-galleria">
+      <h2 id="titolo-galleria">Le sedi in foto</h2>
+      <div class="venue-gallery">
+        <div class="swiper venue-swiper">
+          <div class="swiper-wrapper" id="gallery-wrapper" aria-live="polite">
+            <p class="stato-messaggio">Caricamento delle fotografie…</p>
+          </div>
+        </div>
+        <div class="gallery-controls">
+          <button class="gallery-prev" type="button"><span class="gallery-arrow">←</span> <span class="gallery-label">Precedente</span></button>
+          <button class="gallery-next" type="button"><span class="gallery-label">Successiva</span> <span class="gallery-arrow">→</span></button>
+        </div>
+        <p class="gallery-count"></p>
+      </div>
     </section>
 
     <section class="content-section" aria-labelledby="titolo-sedi">
-      <h2 id="titolo-sedi">Le sedi</h2>
-      <div class="venue-grid">
-        <article class="venue-card">
-          <h3>Officina Nord</h3>
-          <p class="event-meta">Incontri e progetti condivisi</p>
-          <p>Spazio aperto per conferenze, dialoghi e lavori collettivi. Accoglie gli incontri del mattino e le tavole rotonde tra designer e artigiani.</p>
-          <p class="event-place"><strong>Indirizzo:</strong> Via delle Officine 12, Torino</p>
-        </article>
-        <article class="venue-card">
-          <h3>Spazio Forma</h3>
-          <p class="event-meta">Laboratori e sperimentazioni</p>
-          <p>Aula attrezzata per laboratori pratici su materiali, oggetti e mappe. I tavoli sono predisposti per lavorare in gruppo con materiale di recupero.</p>
-          <p class="event-place"><strong>Indirizzo:</strong> Corso della Forma 45, Torino</p>
-        </article>
-        <article class="venue-card">
-          <h3>Cortile Comune</h3>
-          <p class="event-meta">Mostre e percorsi</p>
-          <p>Cortile interno adibito a percorso espositivo: manifesti, installazioni e progetti collettivi si leggono lungo un percorso aperto a tutte le persone in visita.</p>
-          <p class="event-place"><strong>Indirizzo:</strong> Piazzetta del Comune 3, Torino</p>
-        </article>
+      <h2 id="titolo-sedi">Le sedi e i loro eventi</h2>
+      <div class="venue-grid" id="sedi-lista" aria-live="polite">
+        <p class="stato-messaggio">Caricamento delle sedi…</p>
       </div>
     </section>
 
@@ -69,13 +69,15 @@
       <ul class="venues">
         <li><strong>Date:</strong> venerdì 12 e sabato 13 giugno, dalle 10:00 alle 19:00.</li>
         <li><strong>Accesso:</strong> gli incontri e i laboratori sono aperti a tutti, senza prenotazione in questa versione immaginaria.</li>
-        <li><strong>Come arrivare:</strong> le tre sedi distano pochi minuti a piedi; la mappa del percorso è disponibile nel programma del festival.</li>
       </ul>
       <p class="reading-text">Festival, sedi, indirizzi ed eventi sono inventati per questa esercitazione didattica. Non rappresentano un evento reale.</p>
     </section>
   </main>
 
   <footer class="site-footer"><div class="container"><p>Segnale · Progetto didattico · Festival immaginario</p></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+  <script src="galleria.js"></script>
   <script src="meteo.js"></script>
 </body>
 </html>

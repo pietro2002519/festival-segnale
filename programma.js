@@ -1,12 +1,11 @@
-// Programma generato dai dati di un foglio Google pubblicato in CSV:
-// le schede sono costruite da eventi.csv e sedi.csv.
-// Le due liste sono collegate tramite Evento.sede_id -> Sede.id.
-// Nel CSV ogni valore è testo: id e sede_id vanno confrontati come stringhe.
+// Programma generato dai dati del database Supabase:
+// le schede sono costruite dalle tabelle eventi e sedi, collegate tramite sede_id.
+// Da Supabase id e sede_id arrivano come numeri (non più come testo del CSV).
 
-// Indirizzi CSV pubblicati dal foglio «Segnale — dati».
-// Sostituire con i link reali di File > Condividi > Pubblica sul web (formato CSV).
-const INDIRIZZO_EVENTI = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ33Hzo90w5hy6rCOccTFdjAezpVbt1nQM8KMUwCHKhQ3B5RgKEfzSCN621snHN7Vxx-BAnyKb0qoHs/pub?gid=1483182339&single=true&output=csv";
-const INDIRIZZO_SEDI = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ33Hzo90w5hy6rCOccTFdjAezpVbt1nQM8KMUwCHKhQ3B5RgKEfzSCN621snHN7Vxx-BAnyKb0qoHs/pub?gid=839181857&single=true&output=csv";
+const SUPABASE_URL = "https://hbcnrblqjrtbatpvdjdp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7IyNhoPerDW96vA6k427lw_QGV1GEBd";
+
+const database = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const griglia = document.getElementById("griglia-eventi");
 
@@ -19,13 +18,8 @@ function formattaData(data) {
   return GIORNI[data] || data;
 }
 
-function normale(valore) {
-  return String(valore == null ? "" : valore).trim();
-}
-
 function cercaSede(sedi, sedeId) {
-  const cercata = normale(sedeId);
-  return sedi.find((sede) => normale(sede.id) === cercata) || null;
+  return sedi.find((sede) => sede.id === sedeId) || null;
 }
 
 function costruisciScheda(evento, sede) {
@@ -69,31 +63,27 @@ function mostraMessaggio(testo, classe) {
   griglia.append(messaggio);
 }
 
-// Legge un CSV pubblicato dal foglio e restituisce l'elenco di oggetti.
-async function caricaCsv(indirizzo) {
-  const risposta = await fetch(indirizzo);
-  if (!risposta.ok) throw new Error("CSV non disponibile");
-  const testo = await risposta.text();
-  const risultato = Papa.parse(testo, { header: true, skipEmptyLines: true });
-  if (risultato.errors && risultato.errors.length > 0 && risultato.data.length === 0) {
-    throw new Error("CSV non leggibile");
-  }
-  return risultato.data;
-}
-
 async function generaProgramma() {
-  let eventi;
-  let sedi;
+  let eventiRisposta;
+  let sediRisposta;
 
   try {
-    [eventi, sedi] = await Promise.all([
-      caricaCsv(INDIRIZZO_EVENTI),
-      caricaCsv(INDIRIZZO_SEDI),
+    [eventiRisposta, sediRisposta] = await Promise.all([
+      database.from("eventi").select("*").order("id"),
+      database.from("sedi").select("*").order("id"),
     ]);
   } catch (errore) {
     mostraMessaggio("Il programma non è disponibile: riprova più tardi.", "stato-errore");
     return;
   }
+
+  if (eventiRisposta.error || sediRisposta.error) {
+    mostraMessaggio("Il programma non è disponibile: riprova più tardi.", "stato-errore");
+    return;
+  }
+
+  const eventi = eventiRisposta.data;
+  const sedi = sediRisposta.data;
 
   if (!Array.isArray(eventi) || eventi.length === 0) {
     mostraMessaggio("Nessun evento in programma.", "stato-vuoto");

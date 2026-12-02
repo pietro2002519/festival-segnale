@@ -1,6 +1,6 @@
 # Segnale — Festival di design
 
-Progetto didattico immaginario per le esercitazioni di Ipermedia e AI. Il repository contiene le due consegne svolte sullo stesso sito, come richiesto dal corso.
+Progetto didattico immaginario per le esercitazioni di Ipermedia e AI. Il repository contiene le consegne svolte sullo stesso sito, come richiesto dal corso.
 
 ## Sito pubblico
 
@@ -38,6 +38,16 @@ Il Programma non legge più i JSON della repository: eventi e sedi arrivano da u
 - `programma.js` — Costruisce le schede del Programma leggendo i due CSV pubblicati
 - `notizie.js` — Legge il CSV delle notizie nella Home e ne mostra al massimo cinque
 - I link CSV pubblicati sono in cima a `programma.js` e `notizie.js`
+
+## Consegna 10 — Dati su Supabase
+
+Il foglio Google lascia il posto a un database: eventi e sedi sono due tabelle collegate su Supabase, lette con la libreria `supabase-js`. Anche Info e luoghi è generata dai dati: galleria fotografica delle sedi e schede con gli eventi di ciascuna. I dati si cambiano dal pannello Supabase, senza commit.
+
+- `programma.js` — Legge le tabelle `eventi` e `sedi` e costruisce le schede del Programma
+- `galleria.js` — Genera la galleria Swiper e le schede delle sedi in Info e luoghi
+- `assets/luoghi/` — Fotografie delle tre sedi di riferimento
+- `dati/sedi.csv` — CSV con i cinque campi aggiuntivi di sede (luogo, immagine, alt, latitudine, longitudine)
+- L'indirizzo del progetto e la publishable key sono in cima a `programma.js` e `galleria.js`; la secret key non è nel repository
 
 ## Note
 
